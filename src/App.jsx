@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import "./App.css";
 
 const initialForm = {
@@ -11,11 +11,14 @@ const initialForm = {
 };
 
 function App() {
-  const [activeTab, setActiveTab] = useState("register");
   const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState({});
   const [users, setUsers] = useState([]);
   const [search, setSearch] = useState("");
+
+  // refs for file inputs
+  const imageRef = useRef(null);
+  const pdfRef = useRef(null);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -25,7 +28,6 @@ function App() {
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     const { name } = e.target;
-
     if (!file) return;
 
     if (name === "image") {
@@ -51,7 +53,8 @@ function App() {
   const validate = () => {
     let err = {};
     if (!form.name) err.name = "Name required";
-    if (!form.email || !form.email.includes("@")) err.email = "Valid email required";
+    if (!form.email || !form.email.includes("@"))
+      err.email = "Valid email required";
     if (!form.age || form.age < 18) err.age = "Age must be 18+";
     if (!form.gender) err.gender = "Select gender";
     if (!form.image) err.image = "Image required";
@@ -66,15 +69,26 @@ function App() {
     if (!validate()) return;
 
     const newUser = {
-      ...form,
       id: Date.now(),
+      name: form.name,
+      email: form.email,
+      age: form.age,
+      gender: form.gender,
       imageURL: URL.createObjectURL(form.image),
       pdfURL: URL.createObjectURL(form.pdf),
     };
 
     setUsers([...users, newUser]);
+
+    // auto reset after submit
+    handleReset();
+  };
+
+  const handleReset = () => {
     setForm(initialForm);
-    setActiveTab("view");
+    setErrors({});
+    if (imageRef.current) imageRef.current.value = "";
+    if (pdfRef.current) pdfRef.current.value = "";
   };
 
   const deleteUser = (id) => {
@@ -88,170 +102,179 @@ function App() {
   return (
     <div className="page">
       <div className="auth-card">
+        <h2 style={{ textAlign: "center" }}>User Registration</h2>
 
-    
-       
-        
+        {/* FORM */}
+        <form onSubmit={handleSubmit} className="form-grid">
+          <div className="form-group">
+            <label>
+              Full Name <span className="required">*</span>
+            </label>
+            <input
+              name="name"
+              value={form.name}
+              placeholder="Enter full name"
+              onChange={handleChange}
+            />
+            <span>{errors.name}</span>
+          </div>
 
-       
-        <div className="tabs">
-          <button
-            className={activeTab === "register" ? "active" : ""}
-            onClick={() => setActiveTab("register")}
-          >
-            Registration
-          </button>
-          <button
-            className={activeTab === "view" ? "active" : ""}
-            onClick={() => setActiveTab("view")}
-          >
-            View Users
-          </button>
+          <div className="form-group">
+            <label>
+              Email <span className="required">*</span>
+            </label>
+            <input
+              name="email"
+              value={form.email}
+              placeholder="Enter email"
+              onChange={handleChange}
+            />
+            <span>{errors.email}</span>
+          </div>
+
+          <div className="form-group full">
+            <label>
+              Age (18+) <span className="required">*</span>
+            </label>
+            <input
+              type="number"
+              name="age"
+              min="18"
+              value={form.age}
+              onChange={handleChange}
+            />
+            <span>{errors.age}</span>
+          </div>
+
+          <div className="form-group full">
+            <label>
+              Gender <span className="required">*</span>
+            </label>
+            <div className="radio">
+              <label>
+                <input
+                  type="radio"
+                  name="gender"
+                  value="Male"
+                  checked={form.gender === "Male"}
+                  onChange={handleChange}
+                />{" "}
+                Male
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="gender"
+                  value="Female"
+                  checked={form.gender === "Female"}
+                  onChange={handleChange}
+                />{" "}
+                Female
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="gender"
+                  value="Other"
+                  checked={form.gender === "Other"}
+                  onChange={handleChange}
+                />{" "}
+                Other
+              </label>
+            </div>
+            <span>{errors.gender}</span>
+          </div>
+
+          <div className="form-group full">
+            <label>
+              Profile Image <span className="required">*</span>
+            </label>
+            <input
+              type="file"
+              name="image"
+              ref={imageRef}
+              accept="image/png, image/jpeg"
+              onChange={handleFileChange}
+            />
+            <span>{errors.image}</span>
+          </div>
+
+          <div className="form-group full">
+            <label>
+              Identity Document (PDF) <span className="required">*</span>
+            </label>
+            <input
+              type="file"
+              name="pdf"
+              ref={pdfRef}
+              accept="application/pdf"
+              onChange={handleFileChange}
+            />
+            {form.pdf && <small>Selected: {form.pdf.name}</small>}
+            <span>{errors.pdf}</span>
+          </div>
+
+          {/* BUTTONS */}
+         <div className="form-actions">
+  <button
+    type="submit"
+    className="btn btn-primary"
+    disabled={
+      !form.name ||
+      !form.email ||
+      !form.age ||
+      !form.gender ||
+      !form.image ||
+      !form.pdf
+    }
+  >
+    Submit
+  </button>
+
+  <button
+    type="button"
+    className="btn btn-secondary"
+    onClick={handleReset}
+  >
+    Reset
+  </button>
+</div>
+
+
+        </form>
+
+        <hr style={{ margin: "30px 0" }} />
+
+        {/* SEARCH */}
+        <div className="search-box">
+          <input
+            placeholder="Search by user name"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
         </div>
 
-        
-        {activeTab === "register" && (
-          <form onSubmit={handleSubmit} className="form-grid">
-
-            <div className="form-group">
-              <label>
-  Full Name <span className="required">*</span>
-</label>
-
-              <input
-                name="name"
-                placeholder="Enter full name"
-                value={form.name}
-                onChange={handleChange}
-              />
-              <span>{errors.name}</span>
-            </div>
-
-            <div className="form-group">
-             <label>
-  Email <span className="required">*</span>
-</label>
-
-              <input
-                name="email"
-                placeholder="Enter email"
-                value={form.email}
-                onChange={handleChange}
-              />
-              <span>{errors.email}</span>
-            </div>
-
-            <div className="form-group full">
-              <label>
-  Age (18+) <span className="required">*</span>
-</label>
-
-              <input
-                type="number"
-                name="age"
-                min="18"
-                placeholder="Enter age"
-                value={form.age}
-                onChange={handleChange}
-              />
-              <span>{errors.age}</span>
-            </div>
-
-            <div className="form-group full">
-              <label>
-  Gender <span className="required">*</span>
-</label>
-
-              <div className="radio">
-                <label>
-                  <input type="radio" name="gender" value="Male" onChange={handleChange} /> Male
-                </label>
-                <label>
-                  <input type="radio" name="gender" value="Female" onChange={handleChange} /> Female
-                </label>
-                <label>
-                  <input type="radio" name="gender" value="Other" onChange={handleChange} /> Other
-                </label>
+        {/* USER LIST */}
+        {filteredUsers.length === 0 ? (
+          <p style={{ textAlign: "center" }}>No user data available</p>
+        ) : (
+          <div className="cards">
+            {filteredUsers.map((u) => (
+              <div className="card" key={u.id}>
+                <img src={u.imageURL} alt="profile" />
+                <h4>{u.name}</h4>
+                <p>{u.email}</p>
+                <p>
+                  Age: {u.age} | {u.gender}
+                </p>
+                <a href={u.pdfURL} target="_blank" rel="noreferrer">
+                  View PDF
+                </a>
+                <button onClick={() => deleteUser(u.id)}>Delete</button>
               </div>
-              <span>{errors.gender}</span>
-            </div>
-
-            <div className="form-group full">
-              <label>
-  Profile Image (JPG / PNG, max 2MB) <span className="required">*</span>
-</label>
-
-              <input
-                type="file"
-                name="image"
-                accept="image/png, image/jpeg"
-                onChange={handleFileChange}
-              />
-              <span>{errors.image}</span>
-            </div>
-
-            <div className="form-group full">
-              <label>
-  Identity Document (PDF only) <span className="required">*</span>
-</label>
-
-              <input
-                type="file"
-                name="pdf"
-                accept="application/pdf"
-                onChange={handleFileChange}
-              />
-              {form.pdf && <small>Selected: {form.pdf.name}</small>}
-              <span>{errors.pdf}</span>
-            </div>
-
-            <button
-              className="submit-btn"
-              disabled={
-                !form.name ||
-                !form.email ||
-                !form.age ||
-                !form.gender ||
-                !form.image ||
-                !form.pdf
-              }
-            >
-              Submit
-            </button>
-          </form>
+            ))}
+          </div>
         )}
-
-        {activeTab === "view" && (
-          <>
-            <div className="search-box">
-              <input
-                placeholder="Search by username"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
-
-            {filteredUsers.length === 0 ? (
-              <p style={{ textAlign: "center" }}>No user data available</p>
-            ) : (
-              <div className="cards">
-                {filteredUsers.map((u) => (
-                  <div className="card" key={u.id}>
-                    <img src={u.imageURL} alt="profile" />
-                    <h4>{u.name}</h4>
-                    <p>{u.email}</p>
-                    <p>Age: {u.age} | {u.gender}</p>
-                    <a href={u.pdfURL} target="_blank" rel="noreferrer">
-                      View Identity PDF
-                    </a>
-                    <button onClick={() => deleteUser(u.id)}>Delete</button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </>
-        )}
-
       </div>
     </div>
   );
