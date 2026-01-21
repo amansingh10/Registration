@@ -15,8 +15,6 @@ function App() {
   const [errors, setErrors] = useState({});
   const [users, setUsers] = useState([]);
   const [search, setSearch] = useState("");
-
-  // refs for file inputs
   const imageRef = useRef(null);
   const pdfRef = useRef(null);
 
@@ -80,7 +78,7 @@ function App() {
 
     setUsers([...users, newUser]);
 
-    // auto reset after submit
+   
     handleReset();
   };
 
@@ -104,7 +102,7 @@ function App() {
       <div className="auth-card">
         <h2 style={{ textAlign: "center" }}>User Registration</h2>
 
-        {/* FORM */}
+       
         <form onSubmit={handleSubmit} className="form-grid">
           <div className="form-group">
             <label>
@@ -214,7 +212,7 @@ function App() {
             <span>{errors.pdf}</span>
           </div>
 
-          {/* BUTTONS */}
+        
          <div className="form-actions">
   <button
     type="submit"
@@ -245,7 +243,7 @@ function App() {
 
         <hr style={{ margin: "30px 0" }} />
 
-        {/* SEARCH */}
+      
         <div className="search-box">
           <input
             placeholder="Search by user name"
@@ -254,7 +252,6 @@ function App() {
           />
         </div>
 
-        {/* USER LIST */}
         {filteredUsers.length === 0 ? (
           <p style={{ textAlign: "center" }}>No user data available</p>
         ) : (
